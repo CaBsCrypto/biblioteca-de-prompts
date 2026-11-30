@@ -1,0 +1,94 @@
+name: P01 Preview window
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Ventana corta de ensayo, ventana de prueba o cierre de recuperación
+        type: choice
+        options: [rehearsal, test, close]
+        default: rehearsal
+
+permissions: {}
+
+jobs:
+  window:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: p01-qa
+    concurrency:
+      group: p01-corrected-preview
+      cancel-in-progress: false
+    timeout-minutes: 32
+    env:
+      DEPLOYMENT: dpl_6AkVqXYTvpWruRFTiNHvapsa3kpQ
+      PROJECT: prj_WfAdDFgDgkwcNnz2f60cfno0s5F6
+      TEAM: team_XjolcoWJ9V9yamVnCdpC7EMY
+      HOST: biblioteca-p01-9yeank802-cabscryptocontacto-6028s-projects.vercel.app
+    steps:
+      - name: Verify deployment and open timed window
+        if: inputs.mode != 'close'
+        env:
+          VERCEL_TOKEN: ${{ secrets.P01_VERCEL_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?Configure P01_VERCEL_TOKEN in the p01-qa environment}"
+          api="https://api.vercel.com"
+          probe="https://$HOST/.well-known/oauth-protected-resource/api/mcp"
+          auth=(-H "Authorization: Bearer $VERCEL_TOKEN")
+          curl -fsS --max-time 10 "${auth[@]}" "$api/v13/deployments/$DEPLOYMENT?teamId=$TEAM" |
+            jq -e --arg host "$HOST" --arg project "$PROJECT" --arg id "$DEPLOYMENT" \
+              '.url == $host and .projectId == $project and .id == $id and .target == null' >/dev/null
+          status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$probe?p01_probe=$RANDOM")
+          [[ "$status" == 302 ]]
+          echo "Protected before opening (HTTP $status)"
+
+          # The always-run restoration step covers failures after this point.
+          touch "$RUNNER_TEMP/p01-restore-required"
+          deadline=$((SECONDS + 60))
+          if [[ "$MODE" == test ]]; then deadline=$((SECONDS + 25 * 60)); fi
+          curl -fsS --max-time 10 -o /dev/null -X PATCH "${auth[@]}" \
+            -H 'Content-Type: application/json' \
+            --data '{"override":{"action":"create","scope":"alias-protection-override"}}' \
+            "$api/aliases/$DEPLOYMENT/protection-bypass?teamId=$TEAM"
+
+          consecutive=0
+          for ((attempt = 0; attempt < 12 && consecutive < 3; attempt++)); do
+            status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$probe?p01_probe=$RANDOM") || status=000
+            if [[ "$status" == 200 ]]; then consecutive=$((consecutive + 1)); else consecutive=0; fi
+            if (( consecutive < 3 )); then sleep 2; fi
+          done
+          [[ "$consecutive" == 3 ]]
+          echo "Preview reachable (HTTP 200)"
+          if (( SECONDS < deadline )); then sleep "$((deadline - SECONDS))"; fi
+
+      - name: Restore and verify Vercel protection
+        if: always()
+        env:
+          VERCEL_TOKEN: ${{ secrets.P01_VERCEL_TOKEN }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$MODE" != close && ! -f "$RUNNER_TEMP/p01-restore-required" ]]; then exit 0; fi
+          : "${VERCEL_TOKEN:?Configure P01_VERCEL_TOKEN in the p01-qa environment}"
+          endpoint="https://api.vercel.com/aliases/$DEPLOYMENT/protection-bypass?teamId=$TEAM"
+          probe="https://$HOST/.well-known/oauth-protected-resource/api/mcp"
+          protected=0
+          for ((attempt = 0; attempt < 12 && protected < 3; attempt++)); do
+            if (( protected == 0 )); then
+              curl -sS --max-time 5 -o /dev/null -X PATCH -H "Authorization: Bearer $VERCEL_TOKEN" \
+                -H 'Content-Type: application/json' \
+                --data '{"override":{"action":"revoke","scope":"alias-protection-override"}}' "$endpoint" || true
+            fi
+            status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' "$probe?p01_probe=$RANDOM") || status=000
+            if [[ "$status" == 302 ]]; then protected=$((protected + 1)); else protected=0; fi
+            if (( protected < 3 )); then sleep 2; fi
+          done
+          if [[ "$protected" != 3 ]]; then
+            echo "::error::Vercel protection could not be verified. Restore the exact P01 deployment manually."
+            exit 1
+          fi
+          echo "Vercel protection restored (HTTP 302)"
