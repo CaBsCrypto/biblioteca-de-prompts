@@ -1,8 +1,57 @@
-# Biblioteca · Prompts y skills
+# Biblioteca
 
-Catálogo comunitario gratuito para encontrar una capacidad, ver su resultado y obtener un prompt o una skill. Conserva la biblioteca personal y las herramientas existentes en React, Vite, Firebase y Vercel.
+**Guarda tus mejores prompts y vuelve a usarlos desde la web o dentro de ChatGPT.**
 
-## Funcionalidades
+Biblioteca reúne prompts y skills de la comunidad y te da un espacio privado para organizar tus propios recursos. Conecta tu cuenta de Google en ambos lugares para tener la misma biblioteca a mano cuando la necesites.
+
+[Explorar el catálogo público](https://biblioteca.browns.studio/) · [Brief para marketing](docs/brief-marketing.md)
+
+## Cómo funciona
+
+1. **Encuentra o crea un prompt.** Explora ejemplos del catálogo o guarda un prompt propio en Mi Biblioteca.
+2. **Conecta Biblioteca con ChatGPT.** Usa la misma cuenta de Google que en la web.
+3. **Recupera tu prompt en un chat nuevo.** Pide «Abre Mi Biblioteca» y busca el título que guardaste.
+
+```mermaid
+flowchart LR
+    Web["Guarda un prompt en la web"] --> Google["Conecta el mismo Google en ChatGPT"]
+    Google --> Chat["Abre Mi Biblioteca en un chat nuevo"]
+```
+
+La biblioteca privada y la conexión con ChatGPT se están probando en un piloto por invitación. El catálogo público está disponible en la web.
+
+## Planes previstos
+
+| | Gratis | Pro |
+|---|---|---|
+| Precio | US$0 | US$2,99 al mes, precio objetivo |
+| Prompts privados | Hasta 3 guardados | Sin límite de cantidad |
+| Longitud por prompt | Hasta 2.500 caracteres | Hasta 10.000 caracteres |
+| Experiencia | Biblioteca personal en web y ChatGPT | Organización ampliada, grupos de trabajo en la web e historial de versiones |
+
+El cupo Gratis y el cambio de plan están validados en QA. El registro gratuito permanente y el cobro real siguen pendientes de lanzamiento.
+
+## Ofertas y promociones
+
+| Oferta | Estado |
+|---|---|
+| **Pro de regalo por 30 días** | Piloto por invitación. Código de un solo uso, sin tarjeta. Validado en web y ChatGPT en QA. |
+| **Regalos de 90 y 180 días** | Planificados para futuras campañas. Pendientes de validar antes de ofrecerlos. |
+| **Descuentos de 1, 3 o 6 meses** | Planificados. Al terminar la promoción se aplica la tarifa normal. En modo de prueba se validó un primer pago de US$1 y una renovación a US$2,99. Los demás precios y condiciones están por definir. |
+| **Referidos y plan de estudiantes** | En exploración. Beneficios, requisitos y fechas por definir. |
+
+## Qué estamos construyendo
+
+- **Disponible en la web pública:** catálogo de prompts y skills con ejemplos.
+- **Validado en QA:** inicio con Google, biblioteca compartida entre web y ChatGPT, cupo Gratis, remixes privados, skills guardadas, grupos de trabajo en la web y regreso a Gratis conservando los prompts.
+- **Piloto por invitación:** comprobar con usuarios nuevos que puedan conectar, recuperar un prompt y canjear un regalo sin ayuda.
+- **En desarrollo o planificación:** Loops para tareas repetibles, guías para escribir prompts más claros y flujos para crear sin cuenta o trasladar un borrador por QR. Su disponibilidad pública está pendiente.
+
+El [brief para marketing](docs/brief-marketing.md) reúne la audiencia inicial, los mensajes del piloto y las métricas para decidir qué presentar después.
+
+---
+
+## Referencia técnica
 
 - Login con Google mediante Firebase Auth.
 - Biblioteca personal de prompts con favoritos, carpetas, etiquetas y busqueda.
@@ -55,7 +104,7 @@ La aplicacion queda disponible en `http://localhost:3000`.
 
 - `npm run dev`: levanta Express con Vite en modo middleware.
 - `npm run lint`: corre TypeScript sin emitir archivos.
-- `npm run build`: genera el frontend y empaqueta el servidor en `dist/server.cjs`.
+- `npm run build`: genera el frontend y empaqueta el servidor en `dist/server.mjs`.
 - `npm run start`: ejecuta el build de produccion.
 - `npm run qa`: ejecuta lint y build, el QA obligatorio actual.
 - `npm run smoke:vercel -- <url>`: valida home y rutas compartibles, y exige `401` en la API IA sin token.
