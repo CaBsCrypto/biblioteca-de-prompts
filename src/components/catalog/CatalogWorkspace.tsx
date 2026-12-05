@@ -120,7 +120,17 @@ export default function CatalogWorkspace(props: Props) {
   return <div className="catalog-workspace">
     {mode !== 'explore' && catalog.error && <div className="catalog-error" role="alert">{catalog.error}<button onClick={() => void catalog.refresh()}>Reintentar</button></div>}
     {mode === 'explore' && <>
-      <section className="catalog-explore-heading"><div><h1>{sectionLabel || 'Explora Biblioteca'}</h1><p>{kind === 'prompt' ? 'Elige una tarea, prepara sus variables y copia el prompt.' : kind === 'skill' ? 'Encuentra instrucciones para tu agente y obtén su versión revisada.' : 'Prompts y skills para pasar de una tarea a su resultado.'}</p></div><span className="catalog-heading-note">Catálogo gratuito</span></section>
+      <section className="catalog-explore-heading flex-wrap">
+        <div>
+          <h1>{sectionLabel || 'Explora Biblioteca'}</h1>
+          <p>{kind === 'prompt' ? 'Elige una tarea, prepara sus variables y copia el prompt.' : kind === 'skill' ? 'Encuentra instrucciones para tu agente y obtén su versión revisada.' : 'Prompts y skills para pasar de una tarea a su resultado.'}</p>
+        </div>
+        {kind === 'all' && !props.legacyCollectionId ? (
+          <a href="/chatgpt" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#285de5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#204dbf]">
+            Conectar con ChatGPT <ArrowRight size={17} aria-hidden="true" />
+          </a>
+        ) : <span className="catalog-heading-note">Catálogo gratuito</span>}
+      </section>
       <section className="catalog-search-panel" aria-label="Buscar y filtrar recursos">
         <label className="catalog-search"><Search size={19} aria-hidden="true" /><input aria-label="Buscar por tarea, título o palabra clave" placeholder="Busca una tarea, un prompt o una skill" value={filters.query} onChange={event => setFilters(previous => ({ ...previous, query: event.target.value }))} /></label>
         <div className="catalog-filter-row"><div className="catalog-kind-filter" role="group" aria-label="Tipo de recurso">{([['all', 'Todo'], ['prompt', 'Prompts'], ['skill', 'Skills']] as const).map(([kind, label]) => <button key={kind} className={props.browseKind === kind ? 'is-active' : ''} aria-pressed={props.browseKind === kind} onClick={() => props.onBrowseKind(kind)}>{label}</button>)}</div><button className="catalog-filter-toggle" aria-expanded={filtersOpen} aria-controls={filterPanelId} onClick={() => setFiltersOpen(previous => !previous)}><SlidersHorizontal size={16} aria-hidden="true" />Filtros{advancedFilterCount > 0 && <span>({advancedFilterCount})</span>}</button></div>
