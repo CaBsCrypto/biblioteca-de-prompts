@@ -21,10 +21,10 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 32
     env:
-      DEPLOYMENT: dpl_AypfcD2JZW7od166zewmBf7ZExYw
+      DEPLOYMENT: dpl_A9U7CX3xfQ4dbWpetUkxYFqof62p
       PROJECT: prj_WfAdDFgDgkwcNnz2f60cfno0s5F6
       TEAM: team_XjolcoWJ9V9yamVnCdpC7EMY
-      HOST: biblioteca-p01-hwlwwj9m8-cabscryptocontacto-6028s-projects.vercel.app
+      HOST: biblioteca-p01-jpndatro7-cabscryptocontacto-6028s-projects.vercel.app
     steps:
       - name: Verify deployment and open timed window
         if: inputs.mode != 'close'
