@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen, Braces, FileText } from 'lucide-react';
 import { getChatGptListingUrl } from '../../router/publicSiteRoutes';
 import { fillPromptVariables } from '../../utils/promptPreparation';
+import { copyText } from '../../utils/clipboard';
 import './chatgpt-landing.css';
 
 const EXAMPLE_CODE = 'function duplicar(numero) {\n  return numero * 2;\n}';
+const PILOT_MCP_URL = 'https://mcp-qa.biblioteca.browns.studio/api/mcp';
 const EXAMPLE_TEMPLATE = 'Explica qué recibe esta función, qué devuelve y muestra un ejemplo de uso.\n\n{{codigo_software}}';
 
 function PromptExample() {
@@ -57,6 +59,7 @@ function PromptExample() {
 
 export default function ChatGptLanding() {
   const listingUrl = getChatGptListingUrl(import.meta.env.VITE_BIBLIOTECA_CHATGPT_LISTING_URL);
+  const [copyStatus, setCopyStatus] = useState('');
 
   useEffect(() => {
     const title = document.title;
@@ -116,13 +119,21 @@ export default function ChatGptLanding() {
             <h2 id="piloto-qa-titulo">Guía del piloto privado</h2>
             <p>Para quienes recibieron una invitación. QA mantiene el acceso protegido; la prueba en ChatGPT se realiza en una ventana acordada con quien coordina.</p>
             <a className="chatgpt-button chatgpt-secondary" href="https://qa.biblioteca.browns.studio/?section=mi-biblioteca">Abrir Mi Biblioteca en QA</a>
+            <div className="chatgpt-hero-actions">
+              <button type="button" className="chatgpt-button chatgpt-secondary" onClick={async () => {
+                setCopyStatus(await copyText(PILOT_MCP_URL) ? 'URL copiada.' : 'Selecciona y copia la URL del servidor.');
+              }}>Copiar URL</button>
+              <a className="chatgpt-button chatgpt-secondary" href="https://chatgpt.com/plugins">Abrir Complementos</a>
+            </div>
+            <input aria-label="URL del servidor del piloto QA" readOnly value={PILOT_MCP_URL} onFocus={event => event.currentTarget.select()} />
+            <p role="status">{copyStatus}</p>
           </div>
           <div>
             <ol>
               <li><strong>Acepta la invitación de Vercel.</strong> Abre la invitación que recibiste por correo y acepta el acceso antes de entrar en QA. Si todavía te pide permiso, avisa a quien coordina.</li>
               <li><strong>Entra con Google en QA.</strong> Abre Mi Biblioteca con el botón de esta guía y pulsa «Entrar con Google». Avisa a quien coordina después de tu primer inicio de sesión y espera su confirmación de acceso.</li>
               <li><strong>Guarda un prompt de prueba.</strong> Crea «Prueba · Web a ChatGPT» con el texto «Resume una nota ficticia en tres viñetas». Recarga Mi Biblioteca y comprueba que sigue ahí.</li>
-              <li><strong>Conecta ChatGPT durante la ventana acordada.</strong> Abre <a href="https://chatgpt.com/plugins">Complementos en ChatGPT</a> y elige «Añadir → Añadir servidor MCP personalizado». Usa la dirección privada que te dé quien coordina, selecciona OAuth y pulsa «Crear como complemento». En su ficha, pulsa «Conectar», elige el mismo Google que usaste en QA y confirma «Conectar con ChatGPT».</li>
+              <li><strong>Conecta ChatGPT durante la ventana acordada.</strong> Pulsa «Copiar URL» y «Abrir Complementos». En «Añadir → Añadir servidor MCP personalizado», pega la URL, selecciona OAuth y crea «Biblioteca QA». Pulsa «Conectar», elige el mismo Google que usaste en QA y confirma «Conectar con ChatGPT».</li>
               <li><strong>Comprueba la ida y vuelta.</strong> Abre un chat nuevo, selecciona el complemento y pide «Abre Mi Biblioteca». Recupera el prompt de prueba y guarda otro desde el panel. Vuelve a la web de QA, recarga Mi Biblioteca y comprueba que aparecen ambos. Cuenta a quien coordina si algún paso se detiene.</li>
             </ol>
             <p>Si recibes un regalo de acceso Pro, canjéalo en Planes de QA con el código compartido en privado. Este paso es opcional.</p>
