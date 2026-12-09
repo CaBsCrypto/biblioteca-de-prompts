@@ -6,7 +6,7 @@ on:
       mode:
         description: Ventana corta de ensayo, ventana de prueba o cierre de recuperación
         type: choice
-        options: [rehearsal, test, close]
+        options: [rehearsal, test, pilot, close]
         default: rehearsal
 
 permissions: {}
@@ -19,7 +19,7 @@ jobs:
     concurrency:
       group: p01-corrected-preview
       cancel-in-progress: false
-    timeout-minutes: 32
+    timeout-minutes: 127
     env:
       DEPLOYMENT: dpl_A9U7CX3xfQ4dbWpetUkxYFqof62p
       PROJECT: prj_WfAdDFgDgkwcNnz2f60cfno0s5F6
@@ -49,6 +49,7 @@ jobs:
           touch "$RUNNER_TEMP/p01-restore-required"
           deadline=$((SECONDS + 60))
           if [[ "$MODE" == test ]]; then deadline=$((SECONDS + 25 * 60)); fi
+          if [[ "$MODE" == pilot ]]; then deadline=$((SECONDS + 120 * 60)); fi
           curl -fsS --max-time 10 -o /dev/null -X PATCH "${auth[@]}" \
             -H 'Content-Type: application/json' \
             --data '{"override":{"action":"create","scope":"alias-protection-override"}}' \
