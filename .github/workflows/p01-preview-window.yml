@@ -21,10 +21,10 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 127
     env:
-      DEPLOYMENT: dpl_A9U7CX3xfQ4dbWpetUkxYFqof62p
+      DEPLOYMENT: dpl_6ovWFLyUayuejo5gcdcyVwYmXbEY
       PROJECT: prj_WfAdDFgDgkwcNnz2f60cfno0s5F6
       TEAM: team_XjolcoWJ9V9yamVnCdpC7EMY
-      HOST: biblioteca-p01-jpndatro7-cabscryptocontacto-6028s-projects.vercel.app
+      HOST: biblioteca-p01-2e1dsigqk-cabscryptocontacto-6028s-projects.vercel.app
     steps:
       - name: Verify deployment and open timed window
         if: inputs.mode != 'close'
@@ -36,7 +36,7 @@ jobs:
           set -euo pipefail
           : "${VERCEL_TOKEN:?Configure P01_VERCEL_TOKEN in the p01-qa environment}"
           api="https://api.vercel.com"
-          probe="https://$HOST/.well-known/oauth-protected-resource/api/mcp"
+          probe="https://mcp-qa.biblioteca.browns.studio/.well-known/oauth-protected-resource/api/mcp"
           auth=(-H "Authorization: Bearer $VERCEL_TOKEN")
           curl -fsS --max-time 10 "${auth[@]}" "$api/v13/deployments/$DEPLOYMENT?teamId=$TEAM" |
             jq -e --arg host "$HOST" --arg project "$PROJECT" --arg id "$DEPLOYMENT" \
@@ -76,7 +76,7 @@ jobs:
           if [[ "$MODE" != close && ! -f "$RUNNER_TEMP/p01-restore-required" ]]; then exit 0; fi
           : "${VERCEL_TOKEN:?Configure P01_VERCEL_TOKEN in the p01-qa environment}"
           endpoint="https://api.vercel.com/aliases/$DEPLOYMENT/protection-bypass?teamId=$TEAM"
-          probe="https://$HOST/.well-known/oauth-protected-resource/api/mcp"
+          probe="https://mcp-qa.biblioteca.browns.studio/.well-known/oauth-protected-resource/api/mcp"
           protected=0
           for ((attempt = 0; attempt < 12 && protected < 3; attempt++)); do
             if (( protected == 0 )); then
