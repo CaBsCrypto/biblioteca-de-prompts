@@ -124,7 +124,7 @@ export default function ChatGptLanding() {
               }}>Copiar URL</button>
               <a className="chatgpt-button chatgpt-primary" href="https://chatgpt.com/plugins" target="_blank" rel="noopener noreferrer">Agregar Biblioteca en ChatGPT <ArrowUpRight size={17} aria-hidden="true" /></a>
             </div>
-            <input aria-label="URL del servidor del piloto QA" readOnly value={PILOT_MCP_URL} onFocus={event => event.currentTarget.select()} />
+            <p>URL del servidor MCP<br /><code style={{ overflowWrap: 'anywhere' }}>{PILOT_MCP_URL}</code></p>
             <p role="status">{copyStatus}</p>
             <a className="chatgpt-button chatgpt-secondary" href="https://qa.biblioteca.browns.studio/?section=mi-biblioteca">Abrir Mi Biblioteca en QA</a>
           </div>
